@@ -1,11 +1,11 @@
 {
-    "name": "Zeus Cajurao - Portfolio",
-    "short_name": "Zeus Portfolio",
+    "name": "Zeus Cajurao — Portfolio",
+    "short_name": "Zeus Cajurao",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#09090b",
-    "theme_color": "#f97316",
-    "description": "Senior Flutter developer crafting high-performance cross-platform apps.",
+    "background_color": "#302F2C",
+    "theme_color": "#302F2C",
+    "description": "Senior Flutter developer in Calbayog City. Seven years building cross-platform apps.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

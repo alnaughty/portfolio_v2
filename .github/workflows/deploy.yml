@@ -26,7 +26,7 @@ jobs:
 
       # 4. Build the static Jaspr application
       - name: Build Jaspr App
-        run: jaspr build
+        run: jaspr build --sitemap-domain=https://zeuscaj-portfolio.web.app
 
       # 5. Deploy the build/jaspr/web directory to Firebase
       - name: Deploy to Firebase
