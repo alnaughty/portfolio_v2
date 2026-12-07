@@ -7,11 +7,10 @@ class MetaDataConfig {
       'Zeus Cajurao is a senior Flutter developer in Calbayog City, Samar, Philippines. Seven years building cross-platform apps with Dart, Firebase and Laravel.';
   static const String author = 'Zeus Cajurao';
   static const String keywords = 'Zeus Cajurao, Flutter, Dart, Jaspr, Firebase, Laravel, portfolio, Calbayog';
-  static const String ogImage = '/assets/picture-duo.jpg';
+  static const String siteUrl = 'https://zeuscaj-portfolio.web.app';
+  static const String canonicalUrl = '$siteUrl/';
+  static const String ogImage = '$siteUrl/assets/picture-duo.jpg';
   static const String twitterHandle = '@alnaughty';
-
-  /// Still a placeholder domain. Do not emit it as a canonical URL.
-  static const String siteUrl = 'https://zeuscajurao.dev';
   static const String themeColor = '#302F2C';
 }
 
@@ -71,11 +70,10 @@ class WorkLink {
 }
 
 class WorkMeta {
-  const WorkMeta(this.label, {this.value = '', this.links, this.titleTbc = false});
+  const WorkMeta(this.label, {this.value = '', this.links});
   final String label;
   final String value;
   final List<WorkLink>? links;
-  final bool titleTbc;
 }
 
 class WorkItem {
@@ -128,7 +126,7 @@ class WorkData {
       alt: 'Nom Nom store artwork: three phones showing restaurant menus, headline Global flavors, local delivery.',
       caption: 'Fig. 01 · Store artwork',
       meta: [
-        WorkMeta('Role', value: 'Contractual, hybrid', titleTbc: true),
+        WorkMeta('Role', value: 'Mobile App Developer · Contract, Hybrid'),
         WorkMeta('Stack', value: 'Flutter, Firebase, Laravel, Google Maps'),
         WorkMeta(
           'Live on',
@@ -174,7 +172,7 @@ class WorkData {
       alt: 'ShapeYou store artwork: collage of workout photos and store badges, headline in French.',
       caption: 'Fig. 03 · Store artwork',
       meta: [
-        WorkMeta('Role', value: 'Team Leader, Studio Seizh (Qonvex, Philippine branch)'),
+        WorkMeta('Role', value: 'Senior Flutter Developer & Team Leader, Studio Seizh (Qonvex, Philippine branch)'),
         WorkMeta('Stack', value: 'Flutter, Firebase, Laravel'),
         WorkMeta(
           'Live on',
@@ -201,50 +199,30 @@ class WorkData {
   ];
 }
 
-class NestedRole {
-  const NestedRole({
-    required this.title,
-    required this.period,
-    required this.description,
-    this.tbcNote,
-  });
-
-  final String title;
-  final String period;
-  final String description;
-  final String? tbcNote;
-}
-
 class ExperienceItem {
   const ExperienceItem({
     required this.period,
-    this.periodTbc,
-    this.role = '',
-    this.roleTbc = false,
+    required this.role,
     this.org,
     this.branch,
     this.description,
-    this.roles = const [],
   });
 
   final String period;
-  final String? periodTbc;
   final String role;
-  final bool roleTbc;
   final String? org;
   final String? branch;
   final String? description;
-  final List<NestedRole> roles;
 }
 
 class ExperienceData {
   static const List<ExperienceItem> entries = [
     ExperienceItem(
-      period: '7 months',
-      periodTbc: 'Dates TBC',
-      role: 'Flutter Developer, Android',
-      org: 'Tech Tiera · Contractual, hybrid',
-      description: 'Android applications in Flutter: native integrations and UI rendering performance.',
+      period: 'Jan 2026 – Jul 2026',
+      role: 'Flutter Developer (Android)',
+      org: 'Tech Tiera Corporation · Contract (7 months), Hybrid',
+      description:
+          'Built the Leggo Driver Partner app, an Android driver application in Flutter, including native integrations and UI rendering performance.',
     ),
     ExperienceItem(
       period: '2024 – 2025',
@@ -254,31 +232,17 @@ class ExperienceData {
           'Custom mobile and web products for a range of clients: prototypes, MVPs and cloud integration on Firebase and Laravel.',
     ),
     ExperienceItem(
-      period: '',
-      periodTbc: 'Dates TBC',
-      roleTbc: true,
-      org: 'Nom Nom Delivery · Contractual, hybrid',
+      period: 'Mar 2024 – Nov 2025',
+      role: 'Mobile App Developer',
+      org: 'Nom Nom Food Delivery · Contract, Hybrid',
       description: 'Built the full delivery platform on Flutter, Firebase, Laravel and Google Maps.',
     ),
     ExperienceItem(
-      period: '2019 – 2024',
-      role: 'Studio Seizh',
-      branch: 'Qonvex, Philippine branch',
-      roles: [
-        NestedRole(
-          title: 'Senior Flutter Developer',
-          period: '2019 – 2024',
-          description:
-              'Led the mobile team on scalable cross-platform apps. Standardised workflows, added real-time Firebase features and mentored junior developers. ShapeYou: led the Flutter team and mentored three developers.',
-          tbcNote: 'Team Leader dates TBC',
-        ),
-        NestedRole(
-          title: 'Mobile & Backend Developer',
-          period: '2022 – 2024',
-          description:
-              'Held alongside the senior Flutter role: Flutter apps and Laravel APIs, end to end. Optimised data synchronisation and responsiveness.',
-        ),
-      ],
+      period: 'May 2019 – Mar 2024',
+      role: 'Senior Flutter Developer & Team Leader',
+      org: 'Studio Seizh (Qonvex, Philippine branch) · Remote',
+      description:
+          'Progressed from junior developer to Team Leader within 12 months. Led the mobile team on scalable cross-platform apps, standardised workflows, and added real-time Firebase features. On ShapeYou, mentored a squad of 3 Flutter developers.',
     ),
   ];
 }

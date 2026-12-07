@@ -67,10 +67,9 @@ class WorkSection extends StatelessComponent {
             div([
               dt(classes: 'mono', [Component.text(row.label)]),
               dd([
-                if (row.links == null) ...[
-                  if (row.value.isNotEmpty) Component.text(row.titleTbc ? '${row.value} ' : row.value),
-                  if (row.titleTbc) span(classes: 'tbc', [Component.text('Title TBC')]),
-                ] else
+                if (row.links == null)
+                  Component.text(row.value)
+                else
                   for (var i = 0; i < row.links!.length; i++) ...[
                     if (i > 0) Component.text(' · '),
                     a(

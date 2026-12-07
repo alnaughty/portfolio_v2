@@ -26,7 +26,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Jaspr App
-        run: jaspr build
+        run: jaspr build --sitemap-domain=https://zeuscaj-portfolio.web.app
 
       # Preview channel only. channelId is omitted so this never targets live.
       - name: Deploy preview
