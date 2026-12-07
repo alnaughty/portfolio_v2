@@ -183,8 +183,9 @@ header.site-header,.hero,.sec,.site-footer{container-type:inline-size}
 .link-quiet:hover{text-decoration-thickness:2px}
 
 /* ---- hero ---- */
-.hero{padding-block:2rem 3.5rem;overflow:clip}
-.hero .grid{row-gap:0}
+.hero{position:relative;padding-block:2rem 3.5rem;overflow:clip}
+.hero-field{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.hero .grid{position:relative;z-index:1;row-gap:0}
 .hero-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;padding-bottom:1.5rem}
 .display{grid-column:1/-1;font:500 clamp(3.875rem,9.5cqi,8.75rem)/.92 var(--f-display);letter-spacing:-.045em;margin-left:-.03em}
 .display .ln{display:block;overflow:hidden;padding-bottom:.08em}

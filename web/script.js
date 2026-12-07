@@ -3,6 +3,11 @@ document.documentElement.classList.add('js');
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Hero field: short dashes that ease away from a fine pointer.
+  // Started after idle so it is not on the LCP path. Skipped entirely
+  // when the user prefers reduced motion.
+  scheduleHeroField(reduce);
+
   var clock = document.getElementById('clock');
   if (clock) {
     var fmt = new Intl.DateTimeFormat('en-GB', {
@@ -245,3 +250,218 @@ document.documentElement.classList.add('js');
     });
   }
 })();
+
+function scheduleHeroField(reduce) {
+  if (reduce) return;
+  var hero = document.querySelector('.hero');
+  if (!hero) return;
+  var start = function () {
+    if (!hero.isConnected || hero.querySelector('.hero-field')) return;
+    mountHeroField(hero);
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1500 });
+  else window.setTimeout(start, 300);
+}
+
+function mountHeroField(hero) {
+  var canvas = document.createElement('canvas');
+  canvas.className = 'hero-field';
+  canvas.setAttribute('aria-hidden', 'true');
+  hero.insertBefore(canvas, hero.firstChild);
+  var ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var ambient = !fine;
+  var cream = 'rgba(237,230,217,0.2)';
+  var ash = 'rgba(168,161,149,0.28)';
+  var particles = [];
+  var dpr = 1;
+  var cssW = 0;
+  var cssH = 0;
+  var pointer = { x: 0, y: 0, inside: false };
+  var raf = 0;
+  var onScreen = false;
+  var radius = 132;
+  var radius2 = radius * radius;
+  var repel = 11;
+
+  function layout() {
+    cssW = hero.clientWidth;
+    cssH = hero.clientHeight;
+    if (cssW < 2 || cssH < 2) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+
+    var portrait = null;
+    var fig = hero.querySelector('.portrait');
+    if (fig) {
+      var heroBox = hero.getBoundingClientRect();
+      var figBox = fig.getBoundingClientRect();
+      portrait = {
+        l: figBox.left - heroBox.left - 12,
+        t: figBox.top - heroBox.top - 12,
+        r: figBox.right - heroBox.left + 8,
+        b: figBox.bottom - heroBox.top + 6,
+      };
+    }
+
+    var gap = cssW < 520 ? 34 : cssW < 1000 ? 32 : 36;
+    var cols = Math.max(1, Math.round(cssW / gap));
+    var rows = Math.max(1, Math.round(cssH / gap));
+    var cap = cssW < 520 ? 160 : cssW < 1000 ? 260 : 360;
+    if (cols * rows > cap) {
+      gap *= Math.sqrt((cols * rows) / cap);
+      cols = Math.max(1, Math.round(cssW / gap));
+      rows = Math.max(1, Math.round(cssH / gap));
+    }
+    var originX = (cssW - (cols - 1) * gap) / 2;
+    var originY = (cssH - (rows - 1) * gap) / 2;
+    particles = [];
+    var row, col, x, y, phase, mark;
+    for (row = 0; row < rows; row++) {
+      for (col = 0; col < cols; col++) {
+        x = originX + col * gap;
+        y = originY + row * gap;
+        if (portrait && x > portrait.l && x < portrait.r && y > portrait.t && y < portrait.b) continue;
+        phase = (col * 0.65 + row * 1.15) % 6.283185307179586;
+        mark = {
+          hx: x,
+          hy: y,
+          x: x,
+          y: y,
+          ha: ((col * 3 + row * 5) % 7) * 0.05 - 0.15,
+          a: 0,
+          phase: phase,
+          ash: (col + row) % 7 === 0,
+          len: 5 + ((col * 2 + row) % 4),
+        };
+        mark.a = mark.ha;
+        particles.push(mark);
+      }
+    }
+  }
+
+  function stop() {
+    if (!raf) return;
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function kick() {
+    if (raf || !onScreen || document.hidden) return;
+    raf = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!onScreen || document.hidden) return;
+    var active = fine && pointer.inside;
+    var px = 0;
+    var py = 0;
+    if (active) {
+      var rect = hero.getBoundingClientRect();
+      px = pointer.x - rect.left;
+      py = pointer.y - rect.top;
+    }
+    var settling = false;
+    var i, p, tx, ty, ta, dx, dy, dist2, dist, influence, delta;
+    for (i = 0; i < particles.length; i++) {
+      p = particles[i];
+      tx = p.hx;
+      ty = p.hy;
+      ta = p.ha;
+      if (active) {
+        dx = p.hx - px;
+        dy = p.hy - py;
+        dist2 = dx * dx + dy * dy;
+        if (dist2 < radius2 && dist2 > 0.01) {
+          dist = Math.sqrt(dist2);
+          influence = 1 - dist / radius;
+          influence = influence * influence;
+          tx += (dx / dist) * repel * influence;
+          ty += (dy / dist) * repel * influence;
+          ta = Math.atan2(dy, dx);
+        }
+      } else if (ambient) {
+        ta = p.ha + Math.sin(now * 0.0004 + p.phase) * 0.35;
+        tx += Math.sin(now * 0.00025 + p.phase) * 1.05;
+        ty += Math.cos(now * 0.00022 + p.phase) * 1.05;
+      }
+      p.x += (tx - p.x) * 0.08;
+      p.y += (ty - p.y) * 0.08;
+      delta = ta - p.a;
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      else if (delta < -Math.PI) delta += Math.PI * 2;
+      p.a += delta * 0.08;
+      if (!ambient && (Math.abs(p.x - p.hx) > 0.15 || Math.abs(p.a - p.ha) > 0.012)) settling = true;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = dpr;
+    strokePass(false, cream);
+    strokePass(true, ash);
+
+    if (ambient || active || settling) raf = requestAnimationFrame(frame);
+  }
+
+  function strokePass(wantAsh, color) {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    var i, p, half, ca, sa, x, y;
+    for (i = 0; i < particles.length; i++) {
+      p = particles[i];
+      if (p.ash !== wantAsh) continue;
+      half = p.len * 0.5 * dpr;
+      ca = Math.cos(p.a) * half;
+      sa = Math.sin(p.a) * half;
+      x = p.x * dpr;
+      y = p.y * dpr;
+      ctx.moveTo(x - ca, y - sa);
+      ctx.lineTo(x + ca, y + sa);
+    }
+    ctx.stroke();
+  }
+
+  if (fine) {
+    hero.addEventListener(
+      'pointermove',
+      function (event) {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.inside = true;
+        kick();
+      },
+      { passive: true },
+    );
+    hero.addEventListener('pointerleave', function () {
+      pointer.inside = false;
+      kick();
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop();
+    else kick();
+  });
+
+  layout();
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      layout();
+      if (onScreen) kick();
+    }).observe(hero);
+  }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      onScreen = entries[0].isIntersecting;
+      if (onScreen) kick();
+      else stop();
+    }).observe(hero);
+  } else {
+    onScreen = true;
+    kick();
+  }
+}
