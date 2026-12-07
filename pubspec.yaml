@@ -1,28 +1,17 @@
 name: portfolio
-description: A new Jaspr project
+description: Portfolio of Zeus Cajurao, senior Flutter developer.
 version: 0.0.1
 
 environment:
   sdk: ^3.10.0
 
 dependencies:
-  firebase_core: ^4.7.0
-  flutter:
-     sdk: flutter
   jaspr: ^0.23.0
-  jaspr_flutter_embed: ^0.4.11
 
 dev_dependencies:
   build_runner: ^2.10.0
-  build_web_compilers: ^4.4.18
   flutter_lints: ^5.0.0
-  flutter_test:
-    sdk: flutter
   jaspr_builder: ^0.23.0
 
 jaspr:
   mode: static
-  flutter: embedded
-
-flutter:
-  uses-material-design: true
